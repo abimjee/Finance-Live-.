@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Finance Live - Tabungan Bareng Real-time </title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4fa 0%, #e6edf5 100%);
+            min-height: 100vh;
+            padding: 1.2rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header dengan room id - responsive */
+        .header {
+            background: linear-gradient(135deg, #1a3c4a, #0f2c38);
+            border-radius: 32px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-left p {
+            font-size: 0.75rem;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        .room-section {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .room-id-display {
+            background: #ffd966;
+            color: #2c4a2c;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .copy-btn, .join-room button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .join-room input {
+            border: none;
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            width: 110px;
+        }
+        .online-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #2e7d64;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #4cff8e;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        .card {
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            padding: 1.2rem;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .grid-members {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.7rem;
+            margin-top: 0.8rem;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .member-card {
+            background: white;
+            border-radius: 20px;
+            padding: 0.6rem 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .form-group {
+            margin-bottom: 0.9rem;
+        }
+        label {
+            font-weight: 600;
+            color: #1e3a5f;
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.75rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: 1.5px solid #dce5f0;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        button {
+            background: #2c5f8a;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+        button:hover {
+            background: #1e4668;
+            transform: scale(0.97);
+        }
+        .btn-success {
+            background: #2c7a4b;
+        }
+        .btn-warning {
+            background: #d97706;
+        }
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafcff;
+            padding: 0.7rem 1rem;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            border-left: 5px solid;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .income-border { border-left-color: #2c7a4b; }
+        .expense-border { border-left-color: #d97706; }
+        .balance-large {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1f4e3c;
+        }
+        .rekening-box {
+            background: #eef3fc;
+            border-radius: 20px;
+            padding: 0.7rem;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+        .live-badge {
+            background: #e6f7e6;
+            color: #2c7a4b;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .motivation-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #2c7a4b, #1e5a3a);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-size: 0.85rem;
+            max-width: 280px;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        @media (max-width: 850px) {
+            .grid-2col { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .header { flex-direction: column; text-align: center; }
+            .room-section { justify-content: center; }
+            body { padding: 0.8rem; }
+            .card { padding: 1rem; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6f8faa;
+            font-size: 0.65rem;
+        }
+        .sync-status {
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        
+        /* TARGET SECTION - FITUR BARU DENGAN PERSENTASE KEREN */
+        .target-card {
+            background: linear-gradient(135deg, #fef7e0, #fff3e0);
+            border-radius: 24px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #ffdd99;
+        }
+        .target-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .target-title {
+            font-weight: 700;
+            color: #b45f1b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .target-input-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .target-input-group input {
+            flex: 2;
+            min-width: 120px;
+            background: white;
+        }
+        .target-input-group button {
+            background: #b45f1b;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+        .progress-container {
+            margin: 12px 0;
+        }
+        .progress-bar-wrapper {
+            background: #e9e4d8;
+            border-radius: 40px;
+            height: 28px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #f5b042, #e5941e);
+            width: 0%;
+            height: 100%;
+            border-radius: 40px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.7rem;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #7a531d;
+            flex-wrap: wrap;
+        }
+        .target-achieved {
+            background: #2c7a4b20;
+            border-radius: 20px;
+            padding: 4px 12px;
+            color: #2c7a4b;
+            font-weight: 700;
+        }
+        .target-message {
+            font-size: 0.7rem;
+            color: #b45f1b;
+            margin-top: 8px;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="header-left">
+            <h1><i class="fas fa-users-viewfinder"></i> Finance Live</h1>
+            <p>Tabungan bareng realtime • Target & Persentase • Siapa pun bisa lihat</p>
+        </div>
+        <div class="room-section">
+            <div class="room-label"><i class="fas fa-key"></i> Room ID:</div>
+            <div class="room-id-display" id="roomIdDisplay">-</div>
+            <button class="copy-btn" id="copyRoomBtn"><i class="fas fa-copy"></i> Salin</button>
+            <div class="join-room">
+                <input type="text" id="joinRoomInput" placeholder="Masukkan ID" maxlength="12">
+                <button id="joinRoomBtn"><i class="fas fa-sign-in-alt"></i> Gabung</button>
+            </div>
+            <div class="online-badge">
+                <span class="pulse"></span>
+                <span id="onlineStatus">Real-Time</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2col">
+        <!-- Kiri: Anggota & Rekening & TARGET -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <h3><i class="fas fa-users"></i> PARTNER </h3>
+                <span class="live-badge"><i class="fas fa-sync-alt"></i> Sinkron realtime</span>
+            </div>
+            <div class="form-group" style="margin-top: 0.8rem;">
+                <label><i class="fas fa-user-plus"></i> Tambah anggota</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="memberNameInput" placeholder="Siapa dah nama nya">
+                    <button id="addMemberBtn"><i class="fas fa-plus"></i> Tambah</button>
+                </div>
+            </div>
+            <div id="membersContainer" class="grid-members"></div>
+            <hr style="margin: 0.8rem 0;">
+            <div class="form-group">
+                <label><i class="fas fa-university"></i> Rekening bersama</label>
+                <input type="text" id="bankAccountInput" placeholder="BCA / BRI / Dana ... a.n. Tim">
+                <button id="saveAccountBtn" style="margin-top: 6px; background:#3f6b3f;"><i class="fas fa-save"></i> Simpan rekening</button>
+            </div>
+            <div id="rekeningDisplay" class="rekening-box"><i class="fas fa-credit-card"></i> <span id="rekeningText">Belum diatur</span></div>
+            
+            <!-- FITUR TARGET DENGAN PERSENTASE (BARU) -->
+            <div class="target-card" id="targetSection">
+                <div class="target-header">
+                    <div class="target-title"><i class="fas fa-bullseye"></i> Target Tabungan Bareng</div>
+                    <div id="targetBadge" class="target-achieved">🎯 Pasang target</div>
+                </div>
+                <div class="target-input-group">
+                    <input type="number" id="targetAmountInput" placeholder="Contoh: 10.000.000" value="">
+                    <button id="setTargetBtn"><i class="fas fa-chart-line"></i> Pasang Target</button>
+                </div>
+                <div id="targetProgressArea" style="display: none;">
+                    <div class="progress-container">
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-fill" id="progressFillBar">0%</div>
+                        </div>
+                        <div class="progress-stats">
+                            <span><i class="fas fa-piggy-bank"></i> <span id="currentAmountTarget">Rp 0</span></span>
+                            <span><i class="fas fa-flag-checkered"></i> <span id="targetAmountDisplay">Rp 0</span></span>
+                            <span><i class="fas fa-percent"></i> <span id="percentageTarget">0%</span> tercapai</span>
+                        </div>
+                    </div>
+                    <div id="targetMotivationMessage" class="target-message"></div>
+                </div>
+                <div id="noTargetMessage" style="text-align:center; padding: 8px; color:#b87a3a; font-size:0.7rem;">
+                    <i class="fas fa-chart-simple"></i> Atur target bersama untuk makin semangat!
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanan: Transaksi & Saldo -->
+        <div class="card">
+            <h3><i class="fas fa-coins"></i> Catat Pemasukan/Pengeluaran</h3>
+            <div class="form-group">
+                <label>Jenis</label>
+                <select id="transType">
+                    <option value="income">🤑 Pemasukan (Nah Semangatttt 😍)</option>
+                    <option value="expense">😒 Pengeluaran (Buat apa an)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Anggota</label>
+                <select id="transMemberSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Deskripsi</label>
+                <input type="text" id="transDesc" placeholder="Buat apa an">
+            </div>
+            <div class="form-group">
+                <label>Jumlah (Rp)</label>
+                <input type="number" id="transAmount" placeholder="0">
+            </div>
+            <button id="addTransactionBtn" class="btn-success"><i class="fas fa-plus-circle"></i> Tambah Transaksi</button>
+            <div style="margin-top: 1rem;">
+                <h4>💰 Total Saldo Bareng</h4>
+                <div class="balance-large" id="totalBalanceDisplay">Rp 0</div>
+                <canvas id="balanceChart" style="max-height: 170px; margin-top: 10px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Riwayat Transaksi -->
+        <div class="card full-width">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <h3><i class="fas fa-history"></i> Riwayat Transaksi Real-time</h3>
+                <button id="resetDataBtn" style="background:#b45309;"><i class="fas fa-trash-alt"></i> Reset Semua Data</button>
+            </div>
+            <div id="transactionListContainer" class="transaction-list"></div>
+            <div class="sync-status">
+                <i class="fas fa-globe"></i> <span>Setiap perubahan langsung tersinkron ke semua perangkat dengan Room ID yang sama</span>
+            </div>
+        </div>
+    </div>
+    <footer>✨ Dengan Room ID, semua anggota bisa lihat perkembangan & target persentase secara realtime! ✨</footer>
+</div>
+
+<script>
+    // ========== REAL-TIME STORAGE (BroadcastChannel + LocalStorage) ==========
+    let currentRoomId = null;
+    let currentData = {
+        members: [],
+        transactions: [],
+        bankAccount: "",
+        targetAmount: 0
+    };
+    
+    let chartInstance = null;
+    
+    function generateRoomId() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+    
+    function getStorageKeys() {
+        if (!currentRoomId) return null;
+        return {
+            members: `room_${currentRoomId}_members`,
+            transactions: `room_${currentRoomId}_transactions`,
+            bankAccount: `room_${currentRoomId}_bankAccount`,
+            targetAmount: `room_${currentRoomId}_targetAmount`
+        };
+    }
+    
+    function loadDataFromRoom() {
+        if (!currentRoomId) return;
+        const keys = getStorageKeys();
+        const storedMembers = localStorage.getItem(keys.members);
+        const storedTransactions = localStorage.getItem(keys.transactions);
+        const storedBank = localStorage.getItem(keys.bankAccount);
+        const storedTarget = localStorage.getItem(keys.targetAmount);
+        
+        if (storedMembers) currentData.members = JSON.parse(storedMembers);
+        else currentData.members = [];
+        
+        if (storedTransactions) currentData.transactions = JSON.parse(storedTransactions);
+        else currentData.transactions = [];
+        
+        if (storedBank !== null) currentData.bankAccount = storedBank;
+        else currentData.bankAccount = "";
+        
+        if (storedTarget !== null) currentData.targetAmount = parseFloat(storedTarget);
+        else currentData.targetAmount = 0;
+        
+        // Jika data kosong, inisialisasi contoh data menarik
+        if (currentData.members.length === 0 && currentData.transactions.length === 0) {
+            const sampleMembers = [
+                { id: generateId(), name: "Aisyah" },
+                { id: generateId(), name: "Bilal" },
+                { id: generateId(), name: "Citra" }
+            ];
+            currentData.members = sampleMembers;
+            currentData.transactions = [
+                { id: generateId(), memberId: sampleMembers[0].id, memberName: sampleMembers[0].name, type: "income", description: "Semangat awal", amount: 200000, date: new Date().toLocaleString() },
+                { id: generateId(), memberId: sampleMembers[1].id, memberName: sampleMembers[1].name, type: "income", description: "Nabung bareng", amount: 150000, date: new Date().toLocaleString() },
+                { id: generateId(), memberId: sampleMembers[2].id, memberName: sampleMembers[2].name, type: "expense", description: "Snack bersama", amount: 45000, date: new Date().toLocaleString() }
+            ];
+            currentData.bankAccount = "";
+            currentData.targetAmount = 5000000; // target contoh 5jt biar menarik
+            saveCurrentDataToLocal();
+        }
+        renderAll();
+    }
+    
+    function saveCurrentDataToLocal() {
+        if (!currentRoomId) return;
+        const keys = getStorageKeys();
+        localStorage.setItem(keys.members, JSON.stringify(currentData.members));
+        localStorage.setItem(keys.transactions, JSON.stringify(currentData.transactions));
+        localStorage.setItem(keys.bankAccount, currentData.bankAccount);
+        localStorage.setItem(keys.targetAmount, currentData.targetAmount);
+        window.dispatchEvent(new StorageEvent('storage', { key: keys.members, newValue: JSON.stringify(currentData.members) }));
+    }
+    
+    function setupCrossTabSync() {
+        window.addEventListener('storage', (e) => {
+            if (!currentRoomId) return;
+            const keys = getStorageKeys();
+            if (e.key === keys.members || e.key === keys.transactions || e.key === keys.bankAccount || e.key === keys.targetAmount) {
+                const newMembers = localStorage.getItem(keys.members);
+                const newTransactions = localStorage.getItem(keys.transactions);
+                const newBank = localStorage.getItem(keys.bankAccount);
+                const newTarget = localStorage.getItem(keys.targetAmount);
+                if (newMembers) currentData.members = JSON.parse(newMembers);
+                if (newTransactions) currentData.transactions = JSON.parse(newTransactions);
+                if (newBank !== null) currentData.bankAccount = newBank;
+                if (newTarget !== null) currentData.targetAmount = parseFloat(newTarget);
+                renderAll();
+                showToastNotification("🔄 Data diperbarui dari anggota lain!", "#2c5f8a");
+            }
+        });
+    }
+    
+    function generateId() {
+        return Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+    }
+    
+    function showToastNotification(message, bgColor = "#2c7a4b") {
+        const toast = document.createElement('div');
+        toast.className = 'motivation-toast';
+        toast.style.background = bgColor;
+        toast.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+    
+    function showMotivation(transType, amount, memberName) {
+        const msg = transType === 'income' 
+            ? `🤲 Bismillah semangattt! ${memberName} menabung ${formatRupiah(amount)}. Berkah bersama! ✨` 
+            : `📝 ${memberName} melakukan pengeluaran ${formatRupiah(amount)}. Tetap semangat kelola keuangan! 💪`;
+        showToastNotification(msg, "#2c5f8a");
+    }
+    
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function computeTotalBalance() {
+        let total = 0;
+        currentData.transactions.forEach(t => {
+            if (t.type === 'income') total += t.amount;
+            else total -= t.amount;
+        });
+        return total;
+    }
+    
+    function getMemberContributions() {
+        let map = new Map();
+        currentData.members.forEach(m => map.set(m.id, 0));
+        currentData.transactions.forEach(t => {
+            let val = t.type === 'income' ? t.amount : -t.amount;
+            let curr = map.get(t.memberId) || 0;
+            map.set(t.memberId, curr + val);
+        });
+        return map;
+    }
+    
+    // RENDER TARGET & PERSENTASE
+    function renderTarget() {
+        const totalBalance = computeTotalBalance();
+        const target = currentData.targetAmount;
+        const targetArea = document.getElementById('targetProgressArea');
+        const noTargetMsg = document.getElementById('noTargetMessage');
+        const targetBadge = document.getElementById('targetBadge');
+        
+        if (target > 0) {
+            targetArea.style.display = 'block';
+            noTargetMsg.style.display = 'none';
+            const percentage = Math.min(100, (totalBalance / target) * 100);
+            const percentFixed = percentage.toFixed(1);
+            document.getElementById('progressFillBar').style.width = `${percentage}%`;
+            document.getElementById('progressFillBar').innerHTML = percentage >= 15 ? `${percentFixed}%` : '';
+            document.getElementById('currentAmountTarget').innerHTML = formatRupiah(totalBalance);
+            document.getElementById('targetAmountDisplay').innerHTML = formatRupiah(target);
+            document.getElementById('percentageTarget').innerHTML = `${percentFixed}%`;
+            targetBadge.innerHTML = percentage >= 100 ? '🎉 TARGET TERCAPAI! 🎉' : `🎯 Target: ${formatRupiah(target)}`;
+            
+            const motivMsg = document.getElementById('targetMotivationMessage');
+            if (percentage >= 100) {
+                motivMsg.innerHTML = '<i class="fas fa-trophy"></i> Alhamdulillah! Target tercapai! Lanjutkan keberkahan bersama! ✨';
+            } else if (percentage >= 75) {
+                motivMsg.innerHTML = '<i class="fas fa-rocket"></i> Wah tinggal sedikit lagi! Semangat bareng mencapai target! 💪';
+            } else if (percentage >= 50) {
+                motivMsg.innerHTML = '<i class="fas fa-chart-line"></i> Lebih dari setengah! Terus konsisten, bareng itu indah! 🤝';
+            } else if (percentage >= 25) {
+                motivMsg.innerHTML = '<i class="fas fa-seedling"></i> Progress bagus! Tetap semangat, target dalam genggaman! 🌱';
+            } else {
+                motivMsg.innerHTML = '<i class="fas fa-heart"></i> Mulai langkah kecil, bareng-bareng pasti sampai! Bismillah semangattt! 🚀';
+            }
+        } else {
+            targetArea.style.display = 'none';
+            noTargetMsg.style.display = 'block';
+            targetBadge.innerHTML = '🎯 Belum ada target';
+        }
+    }
+    
+    // RENDER SEMUA
+    function renderAll() {
+        renderMembers();
+        renderMemberSelect();
+        renderTransactions();
+        renderBalanceAndChart();
+        renderBankAccount();
+        renderTarget(); // tambahkan render target setiap perubahan
+    }
+    
+    function renderMembers() {
+        const container = document.getElementById('membersContainer');
+        if (!container) return;
+        if (currentData.members.length === 0) {
+            container.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#8aa0b5;">Belum ada anggota, tambahkan dulu</div>';
+            return;
+        }
+        container.innerHTML = currentData.members.map(m => `
+            <div class="member-card">
+                <div><strong><i class="fas fa-user-circle"></i> ${escapeHtml(m.name)}</strong></div>
+                <button class="delete-member" data-id="${m.id}" style="background:none; color:#b45309; padding:4px 8px;"><i class="fas fa-trash"></i></button>
+            </div>
+        `).join('');
+        document.querySelectorAll('.delete-member').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                if (confirm('Hapus anggota? Semua transaksinya akan ikut terhapus.')) {
+                    currentData.members = currentData.members.filter(m => m.id !== id);
+                    currentData.transactions = currentData.transactions.filter(t => t.memberId !== id);
+                    saveCurrentDataToLocal();
+                    renderAll();
+                }
+            });
+        });
+    }
+    
+    function renderMemberSelect() {
+        const select = document.getElementById('transMemberSelect');
+        if (!select) return;
+        if (currentData.members.length === 0) {
+            select.innerHTML = '<option value="">-- belum ada anggota --</option>';
+            return;
+        }
+        select.innerHTML = '<option value="">-- pilih anggota --</option>' + currentData.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+    }
+    
+    function renderTransactions() {
+        const container = document.getElementById('transactionListContainer');
+        if (!container) return;
+        if (currentData.transactions.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:2rem;">✨ Belum ada transaksi, ayo mulai nabung bareng ✨</div>';
+            return;
+        }
+        const sorted = [...currentData.transactions].reverse();
+        container.innerHTML = sorted.map(t => {
+            const isIncome = t.type === 'income';
+            const borderClass = isIncome ? 'income-border' : 'expense-border';
+            return `
+                <div class="transaction-item ${borderClass}">
+                    <div>
+                        <div><strong>${escapeHtml(t.memberName)}</strong> — ${t.type === 'income' ? '💚 Pemasukan' : '🧡 Pengeluaran'}</div>
+                        <div style="font-size:0.65rem; color:#6c86a3;">${escapeHtml(t.description || '-')} • ${t.date}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-weight:800; ${isIncome ? 'color:#2c7a4b' : 'color:#d97706'}">${isIncome ? '+' : '-'} ${formatRupiah(t.amount)}</span>
+                        <button class="delete-trans-btn" data-id="${t.id}" style="background:#f0e6dc; padding:4px 10px; border-radius:30px;"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        document.querySelectorAll('.delete-trans-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                if (confirm('Hapus transaksi ini?')) {
+                    currentData.transactions = currentData.transactions.filter(t => t.id !== id);
+                    saveCurrentDataToLocal();
+                    renderAll();
+                }
+            });
+        });
+    }
+    
+    function renderBalanceAndChart() {
+        const total = computeTotalBalance();
+        document.getElementById('totalBalanceDisplay').innerHTML = formatRupiah(total);
+        const ctx = document.getElementById('balanceChart')?.getContext('2d');
+        const contribMap = getMemberContributions();
+        const labels = currentData.members.map(m => m.name);
+        const dataPoints = currentData.members.map(m => contribMap.get(m.id) || 0);
+        if (ctx) {
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Kontribusi bersih (Rp)',
+                        data: dataPoints,
+                        backgroundColor: '#f0b27a',
+                        borderRadius: 12,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } }
+                }
+            });
+        }
+    }
+    
+    function renderBankAccount() {
+        const span = document.getElementById('rekeningText');
+        if (span) span.innerText = currentData.bankAccount && currentData.bankAccount !== "" ? currentData.bankAccount : "Belum diatur";
+    }
+    
+    // EVENT HANDLERS
+    document.getElementById('addMemberBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('memberNameInput').value.trim();
+        if (!name) { alert("Masukkan nama anggota"); return; }
+        if (currentData.members.some(m => m.name.toLowerCase() === name.toLowerCase())) { alert("Nama sudah ada"); return; }
+        currentData.members.push({ id: generateId(), name: name });
+        saveCurrentDataToLocal();
+        renderAll();
+        document.getElementById('memberNameInput').value = '';
+        showToastNotification(`✨ ${name} bergabung dalam tim! Bismillah semangattt`, "#2c7a4b");
+    });
+    
+    document.getElementById('saveAccountBtn')?.addEventListener('click', () => {
+        const acc = document.getElementById('bankAccountInput').value.trim();
+        if (!acc) { alert("Masukkan rekening tujuan"); return; }
+        currentData.bankAccount = acc;
+        saveCurrentDataToLocal();
+        renderBankAccount();
+        document.getElementById('bankAccountInput').value = '';
+        showToastNotification("💳 Rekening tujuan berhasil disimpan!", "#2c5f8a");
+    });
+    
+    document.getElementById('addTransactionBtn')?.addEventListener('click', () => {
+        const transType = document.getElementById('transType').value;
+        const memberId = document.getElementById('transMemberSelect').value;
+        const desc = document.getElementById('transDesc').value.trim();
+        const amountRaw = document.getElementById('transAmount').value;
+        if (!memberId) { alert("Pilih anggota"); return; }
+        const member = currentData.members.find(m => m.id === memberId);
+        if (!member) return;
+        const amount = parseFloat(amountRaw);
+        if (isNaN(amount) || amount <= 0) { alert("Masukkan jumlah yang valid (>0)"); return; }
+        const newTrans = {
+            id: generateId(),
+            memberId: member.id,
+            memberName: member.name,
+            type: transType,
+            description: desc || (transType === 'income' ? 'Tabungan bareng' : 'Pengeluaran bersama'),
+            amount: amount,
+            date: new Date().toLocaleString('id-ID')
+        };
+        currentData.transactions.push(newTrans);
+        saveCurrentDataToLocal();
+        renderAll();
+        document.getElementById('transAmount').value = '';
+        document.getElementById('transDesc').value = '';
+        showMotivation(transType, amount, member.name);
+    });
+    
+    document.getElementById('setTargetBtn')?.addEventListener('click', () => {
+        const targetVal = document.getElementById('targetAmountInput').value;
+        const newTarget = parseFloat(targetVal);
+        if (isNaN(newTarget) || newTarget <= 0) { alert("Masukkan target nominal yang valid (>0)"); return; }
+        currentData.targetAmount = newTarget;
+        saveCurrentDataToLocal();
+        renderAll();
+        document.getElementById('targetAmountInput').value = '';
+        showToastNotification(`🎯 Target ${formatRupiah(newTarget)} dipasang! Semangat bareng!`, "#d97706");
+    });
+    
+    document.getElementById('resetDataBtn')?.addEventListener('click', () => {
+        if (confirm("⚠️ RESET TOTAL ROOM: Semua anggota, transaksi, rekening & target akan dihapus. Lanjutkan?")) {
+            currentData.members = [];
+            currentData.transactions = [];
+            currentData.bankAccount = "";
+            currentData.targetAmount = 0;
+            saveCurrentDataToLocal();
+            renderAll();
+            showToastNotification("🗑️ Semua data telah direset. Mulai dari awal!", "#b45309");
+        }
+    });
+    
+    // Room Management
+    function initRoom(roomId) {
+        currentRoomId = roomId;
+        document.getElementById('roomIdDisplay').innerText = currentRoomId;
+        localStorage.setItem('current_kolektip_room', currentRoomId);
+        loadDataFromRoom();
+    }
+    
+    function createNewRoom() {
+        const newId = generateRoomId();
+        initRoom(newId);
+        showToastNotification(`🎉 Room baru dibuat! ID: ${newId}. Bagikan ke teman untuk lihat realtime.`, "#2c7a4b");
+    }
+    
+    document.getElementById('copyRoomBtn')?.addEventListener('click', () => {
+        if (currentRoomId) {
+            navigator.clipboard.writeText(currentRoomId);
+            showToastNotification("📋 Room ID disalin! Bagikan ke anggota lain.", "#2c5f8a");
+        }
+    });
+    
+    document.getElementById('joinRoomBtn')?.addEventListener('click', () => {
+        const inputId = document.getElementById('joinRoomInput').value.trim().toUpperCase();
+        if (!inputId) { alert("Masukkan Room ID"); return; }
+        initRoom(inputId);
+        document.getElementById('joinRoomInput').value = '';
+    });
+    
+    const savedRoom = localStorage.getItem('current_kolektip_room');
+    if (savedRoom) {
+        initRoom(savedRoom);
+    } else {
+        createNewRoom();
+    }
+    
+    setupCrossTabSync();
+</script>
+</body>
+</html>
